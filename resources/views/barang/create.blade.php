@@ -20,9 +20,9 @@
             </div>
         @endif
 
-        <form action="{{ route('barang.store') }}" method="POST">
+        <form action="{{ route('barang.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
-            
+
             <div class="mb-4">
                 <label class="block text-gray-700 font-semibold mb-2">Kategori</label>
                 <select name="kategori_id" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -58,19 +58,25 @@
             <div class="mb-4">
                 <label class="block text-gray-700 font-semibold mb-2">Kondisi</label>
                 <select name="kondisi" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="Baik">Baik</option>
-                    <option value="Rusak Ringan">Rusak Ringan</option>
-                    <option value="Rusak Berat">Rusak Berat</option>
+                    <option value="Baik" {{ old('kondisi') == 'Baik' ? 'selected' : '' }}>Baik</option>
+                    <option value="Rusak Ringan" {{ old('kondisi') == 'Rusak Ringan' ? 'selected' : '' }}>Rusak Ringan</option>
+                    <option value="Rusak Berat" {{ old('kondisi') == 'Rusak Berat' ? 'selected' : '' }}>Rusak Berat</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Status</label>
+                <select name="status" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="Tersedia" {{ old('status') == 'Tersedia' ? 'selected' : '' }}>Tersedia</option>
+                    <option value="Dipinjam" {{ old('status') == 'Dipinjam' ? 'selected' : '' }}>Dipinjam</option>
+                    <option value="Maintenance" {{ old('status') == 'Maintenance' ? 'selected' : '' }}>Maintenance</option>
                 </select>
             </div>
 
             <div class="mb-6">
-                <label class="block text-gray-700 font-semibold mb-2">Status</label>
-                <select name="status" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="Tersedia">Tersedia</option>
-                    <option value="Dipinjam">Dipinjam</option>
-                    <option value="Maintenance">Maintenance</option>
-                </select>
+                <label class="block text-gray-700 font-semibold mb-2">Foto Barang</label>
+                <input type="file" name="foto" accept="image/*" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p class="text-xs text-gray-500 mt-1">Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.</p>
             </div>
 
             <div class="flex justify-between items-center">

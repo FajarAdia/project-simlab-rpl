@@ -3,94 +3,111 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Barang;
 use App\Models\Kategori;
-
 
 class BarangController extends Controller
 {
     public function create()
-{
-    $kategoris = Kategori::all();
-    return view('barang.create', compact('kategoris'));
-}
+    {
+        $kategoris = Kategori::all();
+        return view('barang.create', compact('kategoris'));
+    }
 
-public function store(Request $request)
-{
-    $request->validate([
-        'kategori_id' => 'required|exists:kategoris,id',
-        'kode_barang' => 'required|string|max:20|unique:barangs,kode_barang',
-        'nama_barang' => 'required|string|min:3|max:150',
-        'spesifikasi' => 'nullable|string',
-        'stok' => 'required|integer|min:0',
-        'kondisi' => 'required|in:Baik,Rusak Ringan,Rusak Berat',
-        'status' => 'required|in:Tersedia,Dipinjam,Maintenance',
-    ]);
+    public function store(Request $request)
+    {
+        $request->validate([
+            'kategori_id' => 'required|exists:kategoris,id',
+            'kode_barang' => 'required|string|max:20|unique:barangs,kode_barang',
+            'nama_barang' => 'required|string|min:3|max:150',
+            'spesifikasi' => 'nullable|string',
+            'stok' => 'required|integer|min:0',
+            'kondisi' => 'required|in:Baik,Rusak Ringan,Rusak Berat',
+            'status' => 'required|in:Tersedia,Dipinjam,Maintenance',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
 
-    // untuk menyimpan data ke database
-    Barang::create($request->all());
+        $data = $request->except('foto');
 
-    return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan!');
-}
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $request->file('foto')->store('barang', 'public');
+        }
 
-public function index()
-{
-    // untuk mengambil data barang
-    $barangs = Barang::with('kategori')->latest()->get();
-    return view('barang.index', compact('barangs'));
-}
+        Barang::create($data);
 
-public function dashboard()
-{
-    // Menghitung metrik total aset untuk ringkasan dashboard
-    $totalBarang = Barang::count();
-    $totalStok = Barang::sum('stok');
-    $barangTersedia = Barang::where('status', 'Tersedia')->count();
-    $barangDipinjam = Barang::where('status', 'Dipinjam')->count();
-    $barangMaintenance = Barang::where('status', 'Maintenance')->count();
+        return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan!');
+    }
 
-    return view('dashboard', compact(
-        'totalBarang', 
-        'totalStok', 
-        'barangTersedia', 
-        'barangDipinjam', 
-        'barangMaintenance'
-    ));
-}
+    public function index()
+    {
+        $barangs = Barang::with('kategori')->latest()->get();
+        return view('barang.index', compact('barangs'));
+    }
 
-public function edit($id)
-{
-    $barang = Barang::findOrFail($id);
-    $kategoris = Kategori::all();
-    return view('barang.edit', compact('barang', 'kategoris'));
-}
+    public function dashboard()
+    {
+        $totalBarang = Barang::count();
+        $totalStok = Barang::sum('stok');
+        $barangTersedia = Barang::where('status', 'Tersedia')->count();
+        $barangDipinjam = Barang::where('status', 'Dipinjam')->count();
+        $barangMaintenance = Barang::where('status', 'Maintenance')->count();
 
-public function update(Request $request, $id)
-{
-    $barang = Barang::findOrFail($id);
+        return view('dashboard', compact(
+            'totalBarang',
+            'totalStok',
+            'barangTersedia',
+            'barangDipinjam',
+            'barangMaintenance'
+        ));
+    }
 
-    // Validasi data (untuk kode_barang, abaikan pengecekan unique untuk ID barang yang sedang diedit)
-    $request->validate([
-        'kategori_id' => 'required|exists:kategoris,id',
-        'kode_barang' => 'required|string|max:20|unique:barangs,kode_barang,' . $barang->id,
-        'nama_barang' => 'required|string|min:3|max:150',
-        'spesifikasi' => 'nullable|string',
-        'stok' => 'required|integer|min:0',
-        'kondisi' => 'required|in:Baik,Rusak Ringan,Rusak Berat',
-        'status' => 'required|in:Tersedia,Dipinjam,Maintenance',
-    ]);
+    public function edit($id)
+    {
+        $barang = Barang::findOrFail($id);
+        $kategoris = Kategori::all();
+        return view('barang.edit', compact('barang', 'kategoris'));
+    }
 
-    // Perbarui data barang
-    $barang->update($request->all());
+    public function update(Request $request, $id)
+    {
+        $barang = Barang::findOrFail($id);
 
-    return redirect()->route('barang.index')->with('success', 'Data barang berhasil diperbarui!');
-}
+        $request->validate([
+            'kategori_id' => 'required|exists:kategoris,id',
+            'kode_barang' => 'required|string|max:20|unique:barangs,kode_barang,' . $barang->id,
+            'nama_barang' => 'required|string|min:3|max:150',
+            'spesifikasi' => 'nullable|string',
+            'stok' => 'required|integer|min:0',
+            'kondisi' => 'required|in:Baik,Rusak Ringan,Rusak Berat',
+            'status' => 'required|in:Tersedia,Dipinjam,Maintenance',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
 
-public function destroy($id)
-{
-    $barang = Barang::findOrFail($id);
-    $barang->delete();
+        $data = $request->except('foto');
 
-    return redirect()->route('barang.index')->with('success', 'Data barang berhasil dihapus!');
-}
+        if ($request->hasFile('foto')) {
+            if ($barang->foto && Storage::disk('public')->exists($barang->foto)) {
+                Storage::disk('public')->delete($barang->foto);
+            }
+            $data['foto'] = $request->file('foto')->store('barang', 'public');
+        }
+
+        $barang->update($data);
+
+        return redirect()->route('barang.index')->with('success', 'Data barang berhasil diperbarui!');
+    }
+
+    public function destroy($id)
+    {
+        $barang = Barang::findOrFail($id);
+
+        if ($barang->foto && Storage::disk('public')->exists($barang->foto)) {
+            Storage::disk('public')->delete($barang->foto);
+        }
+
+        $barang->delete();
+
+        return redirect()->route('barang.index')->with('success', 'Data barang berhasil dihapus!');
+    }
 }

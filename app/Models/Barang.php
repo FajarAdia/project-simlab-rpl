@@ -17,6 +17,7 @@ class Barang extends Model
         'stok',
         'kondisi',
         'status',
+        'foto',
     ];
 
     public function kategori()

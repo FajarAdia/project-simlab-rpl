@@ -20,10 +20,10 @@
             </div>
         @endif
 
-        <form action="{{ route('barang.update', $barang->id) }}" method="POST">
+        <form action="{{ route('barang.update', $barang->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
-            
+
             <div class="mb-4">
                 <label class="block text-gray-700 font-semibold mb-2">Kategori</label>
                 <select name="kategori_id" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -65,13 +65,24 @@
                 </select>
             </div>
 
-            <div class="mb-6">
+            <div class="mb-4">
                 <label class="block text-gray-700 font-semibold mb-2">Status</label>
                 <select name="status" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="Tersedia" {{ old('status', $barang->status) == 'Tersedia' ? 'selected' : '' }}>Tersedia</option>
                     <option value="Dipinjam" {{ old('status', $barang->status) == 'Dipinjam' ? 'selected' : '' }}>Dipinjam</option>
                     <option value="Maintenance" {{ old('status', $barang->status) == 'Maintenance' ? 'selected' : '' }}>Maintenance</option>
                 </select>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-gray-700 font-semibold mb-2">Foto Barang</label>
+                @if ($barang->foto)
+                    <div class="mb-2">
+                        <img src="{{ asset('storage/' . $barang->foto) }}" alt="{{ $barang->nama_barang }}" class="h-28 w-28 object-cover rounded border">
+                    </div>
+                @endif
+                <input type="file" name="foto" accept="image/*" class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p class="text-xs text-gray-500 mt-1">Kosongkan jika tidak ingin mengubah foto. Maksimal 2 MB.</p>
             </div>
 
             <div class="flex justify-between items-center">
