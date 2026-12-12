@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('nis_nip', 25)->unique()->after('id');
+            $table->string('nis_nip', 25)->nullable()->unique()->after('id');
             $table->enum('role', ['laboran', 'siswa'])->default('siswa')->after('email');
         });
     }
