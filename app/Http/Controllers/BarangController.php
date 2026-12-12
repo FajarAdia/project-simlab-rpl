@@ -17,7 +17,6 @@ class BarangController extends Controller
 
 public function store(Request $request)
 {
-    // Validasi ketat sesuai ketentuan tugas
     $request->validate([
         'kategori_id' => 'required|exists:kategoris,id',
         'kode_barang' => 'required|string|max:20|unique:barangs,kode_barang',
@@ -28,7 +27,7 @@ public function store(Request $request)
         'status' => 'required|in:Tersedia,Dipinjam,Maintenance',
     ]);
 
-    // Simpan data ke database
+    // untuk menyimpan data ke database
     Barang::create($request->all());
 
     return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan!');
@@ -36,7 +35,7 @@ public function store(Request $request)
 
 public function index()
 {
-    // Mengambil data barang beserta relasi kategori, diurutkan dari terbaru
+    // untuk mengambil data barang
     $barangs = Barang::with('kategori')->latest()->get();
     return view('barang.index', compact('barangs'));
 }

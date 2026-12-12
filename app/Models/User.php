@@ -17,6 +17,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    
     /**
      * Get the attributes that should be cast.
      *
@@ -29,4 +30,12 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    protected $fillable = [
+    'nis_nip',
+    'name',
+    'email',
+    'password',
+    'role',
+    ];
+
 }
