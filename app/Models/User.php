@@ -38,4 +38,9 @@ class User extends Authenticatable
     'role',
     ];
 
+    public function peminjamans()
+    {
+        return $this->hasMany(Peminjaman::class);
+    }
+
 }
